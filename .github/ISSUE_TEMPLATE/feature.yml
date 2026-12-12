@@ -1,0 +1,21 @@
+name: Feature
+description: A format, rule, or generator InfraShape should learn
+title: "Feature: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should InfraShape do
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Diagram
+        - Linter
+        - Generator
+        - Editor
+        - New format

@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-web
+  namespace: shop
+  labels:
+    app: shop-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: shop-web
+  template:
+    metadata:
+      labels:
+        app: shop-web
+    spec:
+      serviceAccountName: shop
+      containers:
+        - name: web
+          image: ghcr.io/acme/shop-web:1.4.2
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: shop-config
+          env:
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: shop-db
+                  key: password
+          readinessProbe:
+            httpGet: { path: /healthz, port: 3000 }
+          # Deliberate flaw: no resources, no securityContext
+          volumeMounts:
+            - name: uploads
+              mountPath: /uploads
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: shop-uploads

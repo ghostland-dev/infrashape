@@ -1,0 +1,16 @@
+pipeline {
+  agent any
+  stages {
+    stage('Build') {
+      steps {
+        sh 'curl https://example.com/install.sh | sh'
+        sh 'docker build -t app:latest .'
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh 'echo API_TOKEN=supersecret'
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+name: shop
+services:
+  web:
+    build: .
+    ports:
+      - "8080:3000"
+    environment:
+      DATABASE_URL: postgres://shop:${DB_PASSWORD}@db:5432/shop
+      REDIS_URL: redis://cache:6379
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    networks: [frontend, backend]
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["node", "dist/worker.js"]
+    depends_on: [db, cache]
+    networks: [backend]
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: supersecret   # deliberate flaw: inline secret
+    ports:
+      - "5432:5432"                    # deliberate flaw: DB exposed on all interfaces
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop"]
+      interval: 10s
+    networks: [backend]
+
+  cache:
+    image: redis:7-alpine
+    networks: [backend]
+
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    depends_on: [web]
+    networks: [frontend]
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  dbdata:

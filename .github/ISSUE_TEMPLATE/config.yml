@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live demo
+    url: https://ghostland-dev.github.io/infrashape/
+    about: Try InfraShape in the browser before opening an issue.

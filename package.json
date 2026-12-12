@@ -1,0 +1,53 @@
+{
+  "name": "infrashape",
+  "version": "0.1.0",
+  "description": "See your infrastructure as code, live in the browser. Diagrams, lint, and generators for Docker, Kubernetes, Terraform, and more.",
+  "license": "MIT",
+  "homepage": "https://ghostland-dev.github.io/infrashape/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ghostland-dev/infrashape.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ghostland-dev/infrashape/issues"
+  },
+  "keywords": [
+    "infrastructure-as-code",
+    "kubernetes",
+    "terraform",
+    "docker",
+    "helm",
+    "devops",
+    "diagram",
+    "linter"
+  ],
+  "type": "module",
+  "private": false,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "^1.1.4",
+    "@mlc-ai/web-llm": "^0.2.89",
+    "@monaco-editor/react": "^4.7.0",
+    "@xyflow/react": "^12.8.0",
+    "fflate": "^0.8.2",
+    "monaco-editor": "^0.52.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.8"
+  }
+}

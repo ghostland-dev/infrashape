@@ -1,0 +1,39 @@
+stages: [build, test, scan, deploy]
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+
+.docker:
+  image: docker:27
+  services: [docker:27-dind]
+
+build:
+  extends: .docker
+  stage: build
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+
+unit-tests:
+  stage: test
+  image: node:22-alpine
+  script:
+    - npm ci
+    - npm test
+
+trivy-scan:
+  stage: scan
+  image: aquasec/trivy:latest
+  needs: [build]
+  allow_failure: true
+  script:
+    - trivy image --exit-code 1 $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+
+deploy-prod:
+  stage: deploy
+  image: bitnami/kubectl:1.30
+  needs: [unit-tests, trivy-scan]
+  script:
+    - kubectl set image deployment/shop web=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

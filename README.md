@@ -7,7 +7,8 @@ InfraShape draws the architecture behind Docker, Kubernetes, Helm, Terraform, An
 **[Open the live demo](https://ghostland-dev.github.io/infrashape/)**
 
 [![CI](https://github.com/ghostland-dev/infrashape/actions/workflows/ci.yml/badge.svg)](https://github.com/ghostland-dev/infrashape/actions/workflows/ci.yml)
-[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Author: **Ismail Mouyahada**, software engineer and DevSecOps.
 
 ## Demo accounts
 
@@ -32,6 +33,7 @@ Click a card on the sign-in screen, or type the pair yourself.
 - **Generators** for Dockerfile, Compose, Kubernetes, Helm, Terraform, Ansible, GitHub Actions, GitLab CI, and a DevSecOps baseline. The test suite lints what the generators write.
 - **Export** to Mermaid, D2, Markdown, SARIF, and a ZIP of the workspace.
 - **Local model assist** for explain and fix, through an OpenAI-compatible endpoint on localhost or a small model in the browser.
+- **Rank.** Each environment has a health score, a level, and badges. Fixing errors raises the rank.
 
 Click a node to jump to its code. Move the cursor to highlight its node.
 
@@ -69,4 +71,8 @@ Static analysis only. There is no `terraform plan`, no rendered Helm chart, and 
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Version française : [README.fr.md](README.fr.md).
 
-MIT. See [LICENSE](LICENSE).
+## License
+
+You may use the published application for your own projects. Copying, cloning, or selling InfraShape without written permission from Ismail Mouyahada is prohibited. See [LICENSE](LICENSE).
+
+The first public commits were published under MIT. That grant stays for copies already received under MIT. Later versions use the license in this repository.

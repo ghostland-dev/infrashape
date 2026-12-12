@@ -18,6 +18,7 @@ export function mkNode(
   return {
     ...rest,
     meta: clean,
+    ...(extra ? { extra } : {}),
     sig: hash([rest.kind, rest.label, JSON.stringify(clean), extra ?? ''].join('|')),
   };
 }

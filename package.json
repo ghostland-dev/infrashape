@@ -2,7 +2,8 @@
   "name": "infrashape",
   "version": "0.1.0",
   "description": "See your infrastructure as code, live in the browser. Diagrams, lint, and generators for Docker, Kubernetes, Terraform, and more.",
-  "license": "MIT",
+  "license": "UNLICENSED",
+  "author": "Ismail Mouyahada <ismail.mouyahada@gmail.com> (software engineer and DevSecOps)",
   "homepage": "https://ghostland-dev.github.io/infrashape/",
   "repository": {
     "type": "git",

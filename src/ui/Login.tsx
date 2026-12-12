@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AuthorNotice } from './Rank';
 import { DEMO_ACCOUNTS, authenticate } from './auth';
 import type { Session } from './auth';
 
@@ -58,6 +59,7 @@ export function Login({ onSignIn }: { onSignIn(session: Session): void }) {
           ))}
         </div>
       </form>
+      <AuthorNotice />
     </div>
   );
 }

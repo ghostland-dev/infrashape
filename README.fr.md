@@ -26,4 +26,8 @@ npm install && npm run dev
 npm test && npm run build
 ```
 
-Détails en anglais : [README.md](README.md). Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Licence MIT.
+Auteur : **Ismail Mouyahada**, ingénieur logiciel et DevSecOps.
+
+Tu peux utiliser l’application publiée pour tes projets. Copier, cloner ou vendre InfraShape sans l’autorisation écrite d’Ismail Mouyahada est interdit. Voir [LICENSE](LICENSE).
+
+Détails en anglais : [README.md](README.md). Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md).

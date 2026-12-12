@@ -1,6 +1,7 @@
 import { ReactFlowProvider } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { analyze, countBySeverity, diffGraphs, networkView } from '../core/analyze';
+import { playState } from '../core/play';
 import type { GraphDiff } from '../core/analyze';
 import { detectKind } from '../core/detect';
 import { toMermaid } from '../core/mermaid';
@@ -18,6 +19,7 @@ import { Diagram } from './Diagram';
 import { FileTree } from './FileTree';
 import { GeneratorDialog } from './GeneratorDialog';
 import { Problems } from './Problems';
+import { AuthorNotice, Rank } from './Rank';
 import { loadSession, saveSession } from './auth';
 import type { Session } from './auth';
 import { Login } from './Login';
@@ -189,6 +191,7 @@ export function App() {
     return m;
   }, [analysis.diagnostics]);
   const totals = useMemo(() => countBySeverity(analysis.diagnostics), [analysis.diagnostics]);
+  const play = useMemo(() => playState({ diagnostics: analysis.diagnostics, files, env: library.env }), [analysis.diagnostics, files, library.env]);
 
   useEffect(() => {
     let best: string | undefined;
@@ -382,6 +385,7 @@ export function App() {
         <button className="btn small" disabled={!files.some((f) => DB_FILE.test(f.content))} onClick={() => { const f = files.find((file) => DB_FILE.test(file.content)); if (f) setActive(f.path); }}>Databases {files.filter((f) => DB_FILE.test(f.content)).length}</button>
         <button className="btn small" disabled={!files.some((f) => SECRET_FILE.test(f.content))} onClick={() => { const f = files.find((file) => SECRET_FILE.test(file.content)); if (f) setActive(f.path); }}>Secrets {files.filter((f) => SECRET_FILE.test(f.content)).length}</button>
       </div>
+      <Rank play={play} />
 
       <div className="main">
         <FileTree files={files} kinds={kinds} active={activeFile?.path ?? ''} issues={fileIssues} onOpen={setActive} onDelete={remove} onCreate={create} />
@@ -421,7 +425,7 @@ export function App() {
               )}
               <div className="diagram-host">
                 <ReactFlowProvider>
-                  <Diagram graph={visibleGraph} diff={visibleDiff} flash={flash} flashKey={flashKey} issues={issues} selectedId={selectedId} dir={dir} theme={theme} resetKey={active + view + files.length}
+                  <Diagram graph={visibleGraph} diff={visibleDiff} flash={flash} flashKey={flashKey} issues={issues} selectedId={selectedId} dir={dir} env={library.env} theme={theme} resetKey={active + view + files.length}
                     onSelect={(id) => { setSelectedId(id); const n = analysis.graph.nodes.find((x) => x.id === id); if (n?.file && n.line) jump(n.file, n.line); }} />
                 </ReactFlowProvider>
                 {selected && (
@@ -521,6 +525,7 @@ export function App() {
       {aiProgress !== null && <div className="toast">Loading browser model {aiProgress}%</div>}
       {dragging && <div className="drop-overlay">Drop files or a folder to analyse them</div>}
       {toast && <div className="toast">{toast}</div>}
+      <AuthorNotice />
     </div>
   );
 }

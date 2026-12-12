@@ -41,6 +41,8 @@ export interface GraphNode {
   line?: number;
   endLine?: number;
   meta: Record<string, string>;
+  /** Original object, kept so the diagram can score conventions. */
+  extra?: string;
   /** Hash of everything that matters for the node — used for live diff. */
   sig: string;
   group?: string;

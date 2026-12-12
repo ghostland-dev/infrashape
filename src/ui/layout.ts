@@ -3,7 +3,8 @@ import type { GraphEdge, GraphNode } from '../core/types';
 
 export const NODE_W = 214;
 export function nodeHeight(n: GraphNode): number {
-  return 58 + Math.min(3, Object.keys(n.meta).length) * 15;
+  const glance = n.kind === 'Deployment' || n.kind === 'StatefulSet' || n.kind === 'DaemonSet' || n.kind === 'service';
+  return 58 + Math.min(3, Object.keys(n.meta).length) * 15 + (glance ? 28 : 0);
 }
 
 export function layout(nodes: GraphNode[], edges: GraphEdge[], dir: 'LR' | 'TB'): Map<string, { x: number; y: number }> {

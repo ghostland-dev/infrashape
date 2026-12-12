@@ -3,6 +3,7 @@ import type { Edge, Node } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useMemo } from 'react';
 import type { GraphDiff } from '../core/analyze';
+import { glanceOf } from '../core/conventions';
 import type { Graph, GraphEdge, GraphNode } from '../core/types';
 import { InfraNode } from './InfraNode';
 import type { InfraNodeData } from './InfraNode';
@@ -27,12 +28,13 @@ export interface DiagramProps {
   selectedId?: string;
   onSelect(id?: string): void;
   dir: 'LR' | 'TB';
+  env: string;
   resetKey: string;
   theme: 'dark' | 'light';
 }
 
 export function Diagram(p: DiagramProps) {
-  const { graph, diff, flash, flashKey, issues, selectedId, onSelect, dir, resetKey, theme } = p;
+  const { graph, diff, flash, flashKey, issues, selectedId, onSelect, dir, env, resetKey, theme } = p;
 
   const { nodes, edges } = useMemo(() => {
     const live = new Set(graph.nodes.map((n) => n.id));
@@ -46,7 +48,7 @@ export function Diagram(p: DiagramProps) {
 
     const rfNodes: Node[] = all.map((n) => {
       const status: InfraNodeData['status'] = ghostIds.has(n.id) ? 'removed' : diff.added.has(n.id) ? 'added' : diff.changed.has(n.id) ? 'changed' : 'same';
-      const data: InfraNodeData = { node: n, status, issues: issues.get(n.id) ?? { error: 0, warning: 0, info: 0 }, flash: flash.has(n.id) ? flashKey : 0, dir };
+      const data: InfraNodeData = { node: n, status, issues: issues.get(n.id) ?? { error: 0, warning: 0, info: 0 }, flash: flash.has(n.id) ? flashKey : 0, dir, glance: glanceOf(n, graph, env) };
       return { id: n.id, type: 'infra', position: pos.get(n.id) ?? { x: 0, y: 0 }, data, selected: n.id === selectedId, width: NODE_W, height: nodeHeight(n) };
     });
     const rfEdges: Edge[] = allEdges.map((e) => {
@@ -68,7 +70,7 @@ export function Diagram(p: DiagramProps) {
       };
     });
     return { nodes: rfNodes, edges: rfEdges };
-  }, [graph, diff, flash, flashKey, issues, selectedId, dir, theme]);
+  }, [graph, diff, flash, flashKey, issues, selectedId, dir, env, theme]);
 
   if (!graph.nodes.length && !diff.removed.length) {
     return (

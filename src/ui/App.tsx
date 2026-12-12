@@ -1,6 +1,7 @@
 import { ReactFlowProvider } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { analyze, countBySeverity, diffGraphs, networkView } from '../core/analyze';
+import { galaxyOf } from '../core/galaxy';
 import { playState } from '../core/play';
 import type { GraphDiff } from '../core/analyze';
 import { detectKind } from '../core/detect';
@@ -22,6 +23,8 @@ import { Problems } from './Problems';
 import { AuthorNotice, Rank } from './Rank';
 import { loadSession, saveSession } from './auth';
 import type { Session } from './auth';
+import { Galaxy } from './Galaxy';
+import { Landing } from './Landing';
 import { Login } from './Login';
 import { addProject, addWorkspace, bucket, fromLegacy, loadLibrary, saveLibrary, select, writeBucket } from './library';
 import type { EnvName, Library } from './library';
@@ -61,6 +64,9 @@ function initialLibrary(): Library {
 
 export function App() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
+  const [screen, setScreen] = useState<'land' | 'auth' | 'studio'>(() => (loadSession() ? 'studio' : 'land'));
+  const [showGalaxy, setShowGalaxy] = useState(false);
+  const [mobilePane, setMobilePane] = useState<'files' | 'editor' | 'diagram' | 'issues'>('diagram');
   const [library, setLibrary] = useState<Library>(initialLibrary);
   const place = bucket(library);
   const files = place.files;
@@ -192,6 +198,7 @@ export function App() {
   }, [analysis.diagnostics]);
   const totals = useMemo(() => countBySeverity(analysis.diagnostics), [analysis.diagnostics]);
   const play = useMemo(() => playState({ diagnostics: analysis.diagnostics, files, env: library.env }), [analysis.diagnostics, files, library.env]);
+  const galaxy = useMemo(() => galaxyOf(files, analysis.diagnostics), [files, analysis.diagnostics]);
 
   useEffect(() => {
     let best: string | undefined;
@@ -219,17 +226,18 @@ export function App() {
   const jump = useCallback((file: string, line: number) => {
     pendingLine.current = line;
     setActive(file);
+    setMobilePane('editor');
     setTimeout(() => {
       if (pendingLine.current) editorRef.current?.reveal(pendingLine.current);
       pendingLine.current = null;
-    }, 80);
+    }, 280);
   }, []);
   useEffect(() => {
     if (pendingLine.current) {
       const t = setTimeout(() => {
         if (pendingLine.current) editorRef.current?.reveal(pendingLine.current);
         pendingLine.current = null;
-      }, 120);
+      }, 320);
       return () => clearTimeout(t);
     }
   }, [active]);
@@ -335,30 +343,32 @@ export function App() {
       return n;
     });
 
-  if (!session) return <Login onSignIn={(user) => { saveSession(user); setSession(user); }} />;
+  if (screen === 'land') return <Landing play={play} galaxy={galaxy} onEnter={() => setScreen(session ? 'studio' : 'auth')} />;
+  if (!session || screen === 'auth') return <Login onHome={() => setScreen('land')} onSignIn={(user) => { saveSession(user); setSession(user); setScreen('studio'); }} />;
 
   return (
-    <div className="app" onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={(e) => e.currentTarget === e.target && setDragging(false)} onDrop={onDrop}>
+    <div className="app" data-pane={mobilePane} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={(e) => e.currentTarget === e.target && setDragging(false)} onDrop={onDrop}>
       <header className="topbar">
-        <div className="brand"><span className="logo" />InfraShape</div>
-        <button className="btn icon-text" onClick={() => fileInput.current?.click()}><Icon name="folder-open" size={15} />Open files</button>
-        <button className="btn icon-text" onClick={openFolder}><Icon name="folder" size={15} />Open folder</button>
-        <button className="btn primary icon-text" onClick={() => setShowGen(true)}><Icon name="spark" size={15} />Generate</button>
-        <button className="btn icon-text" onClick={() => { if (confirm('Replace the files in this environment with the demo?')) { clearWorkspace(); setLibrary((lib) => writeBucket(lib, { files: exampleFiles(), active: 'terraform/main.tf' })); } }}><Icon name="play" size={15} />Demo</button>
-        <button className="btn icon-text" onClick={() => download('infrashape-workspace.zip', zipFiles(files), 'application/zip')}><Icon name="download" size={15} />Download ZIP</button>
+        <button className="brand brand-btn" type="button" onClick={() => setScreen('land')}><span className="logo" />InfraShape</button>
+        <button className="btn" type="button" onClick={() => setShowGalaxy(true)}>Galaxy <span className="btn-label">{galaxy.lit}/{galaxy.total}</span></button>
+        <button className="btn icon-text" onClick={() => fileInput.current?.click()}><Icon name="folder-open" size={15} /><span className="btn-label">Open files</span></button>
+        <button className="btn icon-text" onClick={openFolder}><Icon name="folder" size={15} /><span className="btn-label">Open folder</span></button>
+        <button className="btn primary icon-text" onClick={() => setShowGen(true)}><Icon name="spark" size={15} /><span className="btn-label">Generate</span></button>
+        <button className="btn icon-text" onClick={() => { if (confirm('Replace the files in this environment with the demo?')) { clearWorkspace(); setLibrary((lib) => writeBucket(lib, { files: exampleFiles(), active: 'terraform/main.tf' })); } }}><Icon name="play" size={15} /><span className="btn-label">Demo</span></button>
+        <button className="btn icon-text" onClick={() => download('infrashape-workspace.zip', zipFiles(files), 'application/zip')}><Icon name="download" size={15} /><span className="btn-label">Download ZIP</span></button>
         <span className="spacer" />
         <div className="seg">
-          <button className={view === 'architecture' ? 'on' : ''} onClick={() => setView('architecture')}><Icon name="architecture" size={14} /> Architecture</button>
-          <button className={view === 'network' ? 'on' : ''} onClick={() => setView('network')}><Icon name="network-view" size={14} /> Network</button>
+          <button className={view === 'architecture' ? 'on' : ''} onClick={() => setView('architecture')}><Icon name="architecture" size={14} /> <span className="btn-label">Architecture</span></button>
+          <button className={view === 'network' ? 'on' : ''} onClick={() => setView('network')}><Icon name="network-view" size={14} /> <span className="btn-label">Network</span></button>
         </div>
         <div className="seg">
           <button className={dir === 'LR' ? 'on' : ''} onClick={() => setDir('LR')} title="Left to right" aria-label="Left to right"><Icon name="arrow-right" size={14} /></button>
           <button className={dir === 'TB' ? 'on' : ''} onClick={() => setDir('TB')} title="Top to bottom" aria-label="Top to bottom"><Icon name="arrow-down" size={14} /></button>
         </div>
         <span className="tag" title={session.role}>{session.email}</span>
-        <button className="btn small" onClick={() => { saveSession(null); setSession(null); }}>Sign out</button>
+        <button className="btn small" onClick={() => { saveSession(null); setSession(null); setScreen('land'); }}>Sign out</button>
         <button className="btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title="Toggle theme" aria-label="Toggle theme">{theme === 'dark' ? <Icon name="sun" size={15} /> : <Icon name="moon" size={15} />}</button>
-        <button className={`btn status icon-text ${totals.error ? 'err' : totals.warning ? 'warn' : 'ok'}`} onClick={() => setShowProblems((s) => !s)} aria-label="Problems">
+        <button className={`btn status icon-text ${totals.error ? 'err' : totals.warning ? 'warn' : 'ok'}`} onClick={() => { if (window.matchMedia('(max-width: 900px)').matches) { setShowProblems(true); setMobilePane('issues'); } else setShowProblems((s) => !s); }} aria-label="Problems">
           <Icon name="alert" size={14} /> {totals.error} {totals.warning}
         </button>
         <input ref={fileInput} type="file" multiple hidden onChange={async (e) => { merge(await readFileList([...(e.target.files ?? [])])); e.target.value = ''; }} />
@@ -388,7 +398,7 @@ export function App() {
       <Rank play={play} />
 
       <div className="main">
-        <FileTree files={files} kinds={kinds} active={activeFile?.path ?? ''} issues={fileIssues} onOpen={setActive} onDelete={remove} onCreate={create} />
+        <FileTree files={files} kinds={kinds} active={activeFile?.path ?? ''} issues={fileIssues} onOpen={(path) => { setActive(path); setMobilePane('editor'); }} onDelete={remove} onCreate={create} />
         <div className="work">
           <div className="panes" ref={bodyRef}>
             <section className="pane editor-pane" style={{ width: `${split}%` }}>
@@ -524,7 +534,25 @@ export function App() {
       )}
       {aiProgress !== null && <div className="toast">Loading browser model {aiProgress}%</div>}
       {dragging && <div className="drop-overlay">Drop files or a folder to analyse them</div>}
+      {showGalaxy && (
+        <div className="modal-back" onClick={() => setShowGalaxy(false)}>
+          <div className="modal galaxy-modal" role="dialog" aria-label="DevSecOps galaxy" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <h2>DevSecOps galaxy</h2>
+              <button className="btn" type="button" onClick={() => setShowGalaxy(false)}>Close</button>
+            </div>
+            <p className="pad muted">{galaxy.quest}</p>
+            <Galaxy galaxy={galaxy} onOpen={(path) => { setActive(path); setMobilePane('editor'); setShowGalaxy(false); }} />
+          </div>
+        </div>
+      )}
       {toast && <div className="toast">{toast}</div>}
+      <nav className="mobile-nav" aria-label="Studio">
+        <button type="button" className={mobilePane === 'files' ? 'on' : ''} onClick={() => setMobilePane('files')}><Icon name="folder" size={16} />Files</button>
+        <button type="button" className={mobilePane === 'editor' ? 'on' : ''} onClick={() => setMobilePane('editor')}><Icon name="file" size={16} />Code</button>
+        <button type="button" className={mobilePane === 'diagram' ? 'on' : ''} onClick={() => setMobilePane('diagram')}><Icon name="architecture" size={16} />Diagram</button>
+        <button type="button" className={mobilePane === 'issues' ? 'on' : ''} onClick={() => { setShowProblems(true); setMobilePane('issues'); }}><Icon name="alert" size={16} />Issues</button>
+      </nav>
       <AuthorNotice />
     </div>
   );

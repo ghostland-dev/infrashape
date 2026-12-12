@@ -34,6 +34,7 @@ Click a card on the sign-in screen, or type the pair yourself.
 - **Export** to Mermaid, D2, Markdown, SARIF, and a ZIP of the workspace.
 - **Local model assist** for explain and fix, through an OpenAI-compatible endpoint on localhost or a small model in the browser.
 - **Rank.** Each environment has a health score, a level, and badges. Fixing errors raises the rank.
+- **Landing and galaxy.** The home page introduces the studio. Twelve DevSecOps stars light up from the files in the current environment.
 
 Click a node to jump to its code. Move the cursor to highlight its node.
 

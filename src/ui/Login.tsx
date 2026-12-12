@@ -3,7 +3,7 @@ import { AuthorNotice } from './Rank';
 import { DEMO_ACCOUNTS, authenticate } from './auth';
 import type { Session } from './auth';
 
-export function Login({ onSignIn }: { onSignIn(session: Session): void }) {
+export function Login({ onSignIn, onHome }: { onSignIn(session: Session): void; onHome(): void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -27,7 +27,7 @@ export function Login({ onSignIn }: { onSignIn(session: Session): void }) {
           submit();
         }}
       >
-        <div className="brand"><span className="logo" />InfraShape</div>
+        <button className="brand brand-btn" type="button" onClick={onHome}><span className="logo" />InfraShape</button>
         <h1>Sign in</h1>
         <p className="login-lead">Local demo. These accounts live in the browser and open the sample workspace.</p>
         <label>
